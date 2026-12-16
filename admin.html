@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>অ্যাডমিন — FENI HOME SERVICE</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;color:#123;background:#f6fbf7}
+  h1{color:#0b5e2e} h2{color:#0b5e2e;border-bottom:2px solid #cfe3d4;padding-bottom:6px}
+  .card{background:#fff;border:1px solid #d8e8dc;border-radius:12px;padding:14px 16px;margin:14px 0}
+  input,select,textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #b9cdbf;border-radius:8px;font-size:16px}
+  button{padding:10px 18px;border:0;border-radius:8px;font-size:16px;cursor:pointer;margin:4px 4px 4px 0}
+  .green{background:#0b7a3d;color:#fff}.red{background:#c0392b;color:#fff}
+  .grey{background:#eef2ee;color:#123}.blue{background:#145da0;color:#fff}
+  .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{border-bottom:1px solid #e3e3e3;padding:8px 4px;text-align:left;vertical-align:top}
+  .pill{display:inline-block;padding:2px 10px;border-radius:12px;background:#e6f7ec;font-size:13px}
+  .pending{background:#fff3cd}.hidden{display:none}
+  #msg{padding:10px;border-radius:8px;margin:10px 0}
+  #msg.err{background:#fdecea;color:#7a1f16}#msg.okm{background:#e6f7ec;color:#0b5e2e}
+  nav button{margin:2px}
+</style>
+</head>
+<body>
+<h1>🏠 FENI HOME SERVICE — অ্যাডমিন</h1>
+<p>সব কন্ট্রোল শুধু আপনার (অ্যাডমিনের) হাতে।</p>
+<div id="msg" class="hidden"></div>
+
+<!-- LOGIN -->
+<div id="loginBox" class="card">
+  <h2>অ্যাডমিন লগইন</h2>
+  <p>প্রথম পাসওয়ার্ড: <b>admin123</b> — লগইন করে সাথে সাথে বদলে নিন।</p>
+  <input id="pw" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন">
+  <button class="green" onclick="login()">লগইন করুন</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dash" class="hidden">
+  <button class="grey" onclick="logout()">লগআউট</button>
+  <button class="blue" onclick="loadAll()">আবার লোড করুন</button>
+  <nav>
+    <button class="green" onclick="show('secBookings')">বুকিং</button>
+    <button class="green" onclick="show('secTechs')">মিস্ত্রি</button>
+    <button class="green" onclick="show('secCustomers')">গ্রাহক</button>
+    <button class="green" onclick="show('secCommissions')">কমিশন</button>
+    <button class="green" onclick="show('secComplaints')">অভিযোগ</button>
+    <button class="green" onclick="show('secJoiners')">নতুন যোগদান</button>
+    <button class="green" onclick="show('secSettings')">সেটিংস</button>
+  </nav>
+
+  <div id="secBookings" class="card sec">
+    <h2>বুকিং (<span id="bkCount">0</span>)</h2>
+    <div id="bookings">লোড হচ্ছে…</div>
+  </div>
+
+  <div id="secTechs" class="card sec hidden">
+    <h2>মিস্ত্রি</h2>
+    <h3>⏳ আবেদন — অনুমোদনের অপেক্ষায় (<span id="pendCount">0</span>)</h3>
+    <div id="pendingTechs">কোনো আবেদন নেই।</div>
+    <h3>✅ অনুমোদিত মিস্ত্রি</h3>
+    <div id="approvedTechs">—</div>
+    <h3>➕ নতুন মিস্ত্রি যোগ করুন (সরাসরি অনুমোদিত হবে)</h3>
+    <div class="row">
+      <input id="ntName" placeholder="মিস্ত্রির নাম">
+      <input id="ntPhone" placeholder="মোবাইল — যেমন 01XXXXXXXXX">
+    </div>
+    <div class="row">
+      <input id="ntPass" type="password" placeholder="প্রথম পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+      <input id="ntSkill" placeholder="কাজ — যেমন প্লাম্বিং, ইলেকট্রিক">
+    </div>
+    <button class="green" onclick="addTech()">মিস্ত্রি যোগ করুন</button>
+  </div>
+
+  <div id="secCustomers" class="card sec hidden">
+    <h2>গ্রাহক (<span id="cuCount">0</span>)</h2>
+    <div id="customers">—</div>
+  </div>
+
+  <div id="secCommissions" class="card sec hidden">
+    <h2>কমিশন</h2>
+    <p>মজুরির উপর ১০% — শুধু কাজ সম্পন্ন হলে তৈরি হয়। বাকি: <b id="dueTotal">০</b> টাকা</p>
+    <div id="commissions">—</div>
+  </div>
+
+  <div id="secComplaints" class="card sec hidden">
+    <h2>অভিযোগ (<span id="cpCount">0</span>)</h2>
+    <div id="complaints">—</div>
+  </div>
+
+  <div id="secJoiners" class="card sec hidden">
+    <h2>নতুন যোগদান</h2>
+    <div id="joiners">—</div>
+  </div>
+
+  <div id="secSettings" class="card sec hidden">
+    <h2>সেটিংস</h2>
+    <label>হটলাইন নম্বর</label>
+    <input id="stHotline" placeholder="যেমন 01XXXXXXXXX">
+    <label>যোগাযোগের ফোন</label>
+    <input id="stPhone" placeholder="যেমন 01XXXXXXXXX">
+    <label>WhatsApp নম্বর</label>
+    <input id="stWhatsapp" placeholder="যেমন 01XXXXXXXXX">
+    <label>কমিশন (%) — মজুরির উপর</label>
+    <input id="stCommission" type="number" min="0" placeholder="10">
+    <label>প্রবেশ বিজ্ঞাপন — শিরোনাম</label>
+    <input id="stAdTitle" placeholder="বিজ্ঞাপনের শিরোনাম">
+    <label>প্রবেশ বিজ্ঞাপন — লেখা</label>
+    <textarea id="stAdText" rows="3" placeholder="বিজ্ঞাপনের লেখা"></textarea>
+    <button class="green" onclick="saveSettings()">সেটিংস সংরক্ষণ করুন</button>
+    <h3>অ্যাডমিন পাসওয়ার্ড বদলান</h3>
+    <input id="oldPw" type="password" placeholder="বর্তমান পাসওয়ার্ড">
+    <input id="newPw" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+    <button class="blue" onclick="changePw()">পাসওয়ার্ড বদলান</button>
+  </div>
+</div>
+
+<script>
+var token = sessionStorage.getItem('fhs_admin_token') || '';
+var STATUSES = ['নতুন বুকিং','মিস্ত্রি নিয়োগ হয়েছে','কাজ চলছে','কাজ সম্পন্ন','বাতিল'];
+var techs = [];
+
+function msg(t, isErr){
+  var m = document.getElementById('msg');
+  m.textContent = t; m.className = isErr ? 'err' : 'okm'; m.id = 'msg';
+  m.classList.remove('hidden');
+}
+function api(path, method, body){
+  var opt = { method: method || 'GET', headers: { 'Content-Type': 'application/json' } };
+  if (token) opt.headers['Authorization'] = 'Bearer ' + token;
+  if (body) opt.body = JSON.stringify(body);
+  return fetch(path, opt).then(function(r){ return r.json().then(function(j){ return {status:r.status, json:j}; }); });
+}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function show(id){
+  document.querySelectorAll('.sec').forEach(function(s){ s.classList.add('hidden'); });
+  document.getElementById(id).classList.remove('hidden');
+}
+function login(){
+  var pw = document.getElementById('pw').value;
+  api('/api/admin/login','POST',{password:pw}).then(function(r){
+    if(!r.json.ok) return msg(r.json.error || 'লগইন হয়নি।', true);
+    token = r.json.token; sessionStorage.setItem('fhs_admin_token', token);
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('dash').classList.remove('hidden');
+    msg('লগইন হয়েছে।', false); loadAll();
+  }).catch(function(){ msg('সার্ভারের সাথে সংযোগ হয়নি।', true); });
+}
+function logout(){ token=''; sessionStorage.removeItem('fhs_admin_token'); location.reload(); }
+
+function loadAll(){
+  api('/api/bookings').then(function(r){
+    if(!r.json.ok) return msg(r.json.error || 'বুকিং লোড হয়নি।', true);
+    var list = r.json.bookings || [];
+    document.getElementById('bkCount').textContent = list.length;
+    document.getElementById('bookings').innerHTML = list.length ? '<table><tr><th>আইডি</th><th>গ্রাহক</th><th>সার্ভিস</th><th>অবস্থা</th><th>বদলান</th></tr>' +
+      list.map(function(b){
+        return '<tr><td>'+esc(b.id)+'</td><td>'+esc(b.customerName)+'<br>'+esc(b.phone)+'</td><td>'+esc(b.serviceName||b.serviceId)+'</td><td><span class="pill">'+esc(b.status)+'</span><br>'+esc(b.technicianName||'')+'</td>' +
+        '<td><select id="st-'+esc(b.id)+'">' + STATUSES.map(function(s){ return '<option '+(s===b.status?'selected':'')+'>'+s+'</option>'; }).join('') + '</select>' +
+        '<select id="tc-'+esc(b.id)+'"><option value="">মিস্ত্রি বাছুন</option>' +
+        techs.filter(function(t){ return t.status==='approved'; }).map(function(t){ return '<option value="'+t.id+'" '+(t.id===b.technicianId?'selected':'')+'>'+esc(t.name)+' ('+esc(t.phone)+')</option>'; }).join('') + '</select>' +
+        '<br><button class="green" onclick="setStatus(\''+esc(b.id)+'\')">সংরক্ষণ করুন</button></td></tr>';
+      }).join('') + '</table>' : 'কোনো বুকিং নেই।';
+  });
+  api('/api/technicians').then(function(r){
+    techs = r.json.technicians || [];
+    var pend = techs.filter(function(t){ return t.status==='pending'; });
+    var appr = techs.filter(function(t){ return t.status==='approved'; });
+    document.getElementById('pendCount').textContent = pend.length;
+    document.getElementById('pendingTechs').innerHTML = pend.length ? pend.map(function(t){
+      return '<div class="card"><b>'+esc(t.name)+'</b> — '+esc(t.phone)+'<br>কাজ: '+esc((t.skills||[]).join(', ')||(t.categories||[]).join(', '))+'<br>' +
+      '<button class="green" onclick="techAction(\''+t.id+'\',\'approve\')">✅ গ্রহণ করুন</button>' +
+      '<button class="red" onclick="techAction(\''+t.id+'\',\'reject\')">❌ বাতিল করুন</button></div>';
+    }).join('') : 'কোনো আবেদন নেই।';
+    document.getElementById('approvedTechs').innerHTML = appr.length ? appr.map(function(t){
+      return '<div>✅ <b>'+esc(t.name)+'</b> — '+esc(t.phone)+' ' +
+      '<button class="grey" onclick="techAction(\''+t.id+'\',\'deactivate\')">নিষ্ক্রিয় করুন</button> ' +
+      '<button class="red" onclick="techAction(\''+t.id+'\',\'remove\')">সরান</button></div>';
+    }).join('') : 'কেউ নেই।';
+  });
+  api('/api/customers').then(function(r){
+    var list = r.json.customers || [];
+    document.getElementById('cuCount').textContent = list.length;
+    document.getElementById('customers').innerHTML = list.length ? '<table><tr><th>নাম</th><th>ফোন</th><th>বুকিং</th></tr>' +
+      list.map(function(c){ return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.phone)+'</td><td>'+(c.bookingCount||0)+'</td></tr>'; }).join('') + '</table>' : 'কেউ নেই।';
+  });
+  api('/api/commissions').then(function(r){
+    var list = r.json.commissions || [];
+    document.getElementById('dueTotal').textContent = r.json.totalDue || 0;
+    document.getElementById('commissions').innerHTML = list.length ? '<table><tr><th>বুকিং</th><th>মজুরি</th><th>কমিশন</th><th>অবস্থা</th></tr>' +
+      list.map(function(c){ return '<tr><td>'+esc(c.bookingId)+'</td><td>'+c.laborAmount+'</td><td>'+c.amount+' ('+c.rate+'%)</td><td>'+esc(c.status)+'</td></tr>'; }).join('') + '</table>' : 'কোনো কমিশন নেই।';
+  });
+  api('/api/complaints').then(function(r){
+    var list = r.json.complaints || [];
+    document.getElementById('cpCount').textContent = list.length;
+    document.getElementById('complaints').innerHTML = list.length ? list.map(function(c){
+      return '<div class="card"><b>'+esc(c.name||c.phone)+'</b> — '+esc(c.phone)+'<br>বুকিং: '+esc(c.bookingId||'')+'<br>'+esc(c.text)+'</div>';
+    }).join('') : 'কোনো অভিযোগ নেই।';
+  });
+  api('/api/joiners').then(function(r){
+    var list = r.json.joiners || [];
+    document.getElementById('joiners').innerHTML = list.length ? list.map(function(j){
+      return '<div>'+(j.role==='technician'?'🔧 মিস্ত্রি':'👤 গ্রাহক')+' <b>'+esc(j.name)+'</b> — '+esc(j.phone)+' <small>'+esc(j.at||'')+'</small></div>';
+    }).join('') : 'কেউ নেই।';
+  });
+  api('/api/settings').then(function(r){
+    var s = r.json.settings || {};
+    document.getElementById('stHotline').value = s.hotline || '';
+    document.getElementById('stPhone').value = (s.contact||{}).phone || '';
+    document.getElementById('stWhatsapp').value = (s.contact||{}).whatsapp || '';
+    document.getElementById('stCommission').value = (s.commission||{}).value != null ? s.commission.value : 10;
+    document.getElementById('stAdTitle').value = (s.entryAd||{}).title || '';
+    document.getElementById('stAdText').value = (s.entryAd||{}).text || '';
+  });
+}
+function setStatus(id){
+  var status = document.getElementById('st-'+id).value;
+  var techId = document.getElementById('tc-'+id).value;
+  var body = { status: status };
+  if (techId) body.technicianId = techId;
+  if (status === 'কাজ সম্পন্ন') {
+    var labor = prompt('মজুরি কত টাকা? (কমিশন এই টাকার উপর হিসাব হবে)', '0');
+    if (labor !== null) body.laborPrice = Number(labor) || 0;
+  }
+  api('/api/bookings/'+id+'/status','PATCH',body).then(function(r){
+    if(!r.json.ok) return msg(r.json.error || 'বদলানো যায়নি।', true);
+    msg('বুকিং '+id+' — অবস্থা এখন: '+status, false); loadAll();
+  });
+}
+function techAction(id, action){
+  api('/api/technicians/'+id,'PATCH',{action:action}).then(function(r){
+    if(!r.json.ok) return msg(r.json.error || 'হয়নি।', true);
+    msg(action==='approve' ? 'মিস্ত্রি অনুমোদিত হয়েছে।' : 'কাজটি করা হয়েছে।', false); loadAll();
+  });
+}
+function addTech(){
+  var name = document.getElementById('ntName').value.trim();
+  var phone = document.getElementById('ntPhone').value.trim();
+  var pass = document.getElementById('ntPass').value;
+  var skill = document.getElementById('ntSkill').value.trim();
+  api('/api/admin/technicians','POST',{name:name, phone:phone, password:pass, skills: skill ? skill.split(',').map(function(s){return s.trim();}) : []}).then(function(r){
+    if(!r.json.ok) return msg(r.json.error || 'যোগ করা যায়নি।', true);
+    msg('মিস্ত্রি যোগ করা হয়েছে — এখন তিনি লগইন করতে পারবেন।', false);
+    document.getElementById('ntName').value=''; document.getElementById('ntPhone').value='';
+    document.getElementById('ntPass').value=''; document.getElementById('ntSkill').value='';
+    loadAll();
+  });
+}
+function saveSettings(){
+  var body = {
+    hotline: document.getElementById('stHotline').value.trim(),
+    contact: { phone: document.getElementById('stPhone').value.trim(), whatsapp: document.getElementById('stWhatsapp').value.trim() },
+    commission: { type: 'percent', value: Number(document.getElementById('stCommission').value) || 0 },
+    entryAd: { title: document.getElementById('stAdTitle').value.trim(), text: document.getElementById('stAdText').value.trim(), image: '' }
+  };
+  if(!body.entryAd.title && !body.entryAd.text) delete body.entryAd;
+  api('/api/settings','PUT',body).then(function(r){
+    if(!r.json.ok) return msg(r.json.error || 'সেটিংস সংরক্ষণ হয়নি।', true);
+    msg('সেটিংস সংরক্ষণ করা হয়েছে।', false);
+  });
+}
+function changePw(){
+  var oldPw = document.getElementById('oldPw').value;
+  var newPw = document.getElementById('newPw').value;
+  api('/api/admin/change-password','POST',{oldPassword:oldPw, newPassword:newPw}).then(function(r){
+    if(!r.json.ok) return msg(r.json.error || 'পাসওয়ার্ড বদলানো যায়নি।', true);
+    msg('পাসওয়ার্ড বদলে গেছে — নতুন পাসওয়ার্ড মনে রাখুন।', false);
+    document.getElementById('oldPw').value=''; document.getElementById('newPw').value='';
+  });
+}
+if (token) {
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('dash').classList.remove('hidden');
+  loadAll();
+}
+</script>
+</body>
+</html>
