@@ -1,0 +1,1 @@
+{"description":"FENI HOME SERVICE server (video-app protocol) — pure Node.js, no dependencies","engines":{"node":">=18"},"license":"UNLICENSED","main":"server.js","name":"feni-home-service-server","private":true,"scripts":{"start":"node server.js","test":"node test.js"},"version":"1.4.1"}
