@@ -5,49 +5,97 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>অ্যাডমিন — FENI HOME SERVICE</title>
 <style>
+  :root{
+    --green:#0b7a3d; --green-dark:#0b5e2e; --green-soft:#e6f7ec;
+    --bg:#f2f7f3; --card:#ffffff; --text:#14261a; --muted:#5c6e61;
+    --border:#dfe9e2; --amber:#9a6b0f; --amber-bg:#fff3cd;
+    --red:#c0392b; --red-bg:#fdecea; --blue:#145da0; --blue-bg:#e3eefb;
+    --purple:#6b4fa1; --purple-bg:#efe8fb;
+  }
   *{box-sizing:border-box}
-  body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;color:#123;background:#f6fbf7}
-  h1{color:#0b5e2e} h2{color:#0b5e2e;border-bottom:2px solid #cfe3d4;padding-bottom:6px}
-  .card{background:#fff;border:1px solid #d8e8dc;border-radius:12px;padding:14px 16px;margin:14px 0}
-  input,select,textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #b9cdbf;border-radius:8px;font-size:16px}
-  button{padding:10px 18px;border:0;border-radius:8px;font-size:16px;cursor:pointer;margin:4px 4px 4px 0}
-  .green{background:#0b7a3d;color:#fff}.red{background:#c0392b;color:#fff}
-  .grey{background:#eef2ee;color:#123}.blue{background:#145da0;color:#fff}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;margin:0;padding:0;background:var(--bg);color:var(--text);font-size:16px;line-height:1.55}
+  header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  header .inner{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  header h1{font-size:20px;margin:0;flex:1;min-width:200px}
+  header p{margin:2px 0 0;font-size:13px;opacity:.92}
+  main{max-width:960px;margin:0 auto;padding:16px 16px 40px}
+  h2{color:var(--green-dark);font-size:19px;margin:0 0 10px;border-bottom:2px solid var(--border);padding-bottom:8px}
+  h3{font-size:16px;margin:18px 0 8px;color:var(--text)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(11,94,46,.06)}
+  .card p{margin:6px 0}
+  input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1.5px solid #b9cdbf;border-radius:12px;font-size:16px;font-family:inherit;background:#fff;color:var(--text)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
+  label{display:block;font-weight:600;font-size:14px;margin:12px 0 0;color:var(--text)}
+  button{min-height:48px;padding:12px 20px;border:0;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;margin:4px 4px 4px 0;font-family:inherit}
+  button:active{transform:scale(.98)}
+  .green{background:var(--green);color:#fff}
+  .red{background:var(--red);color:#fff}
+  .grey{background:#eef2ee;color:var(--text)}
+  .blue{background:var(--blue);color:#fff}
+  .white{background:#fff;color:var(--green-dark);border:1.5px solid #ffffff55}
   .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
-  table{width:100%;border-collapse:collapse;font-size:14px}
-  td,th{border-bottom:1px solid #e3e3e3;padding:8px 4px;text-align:left;vertical-align:top}
-  .pill{display:inline-block;padding:2px 10px;border-radius:12px;background:#e6f7ec;font-size:13px}
-  .pending{background:#fff3cd}.hidden{display:none}
-  #msg{padding:10px;border-radius:8px;margin:10px 0}
-  #msg.err{background:#fdecea;color:#7a1f16}#msg.okm{background:#e6f7ec;color:#0b5e2e}
-  nav button{margin:2px}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+  table{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+  td,th{border-bottom:1px solid #ececec;padding:10px 6px;text-align:left;vertical-align:top}
+  th{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+  tr:hover td{background:#fafcfa}
+  .pill{display:inline-block;padding:3px 12px;border-radius:20px;background:var(--green-soft);color:var(--green-dark);font-size:13px;font-weight:700;white-space:nowrap}
+  .st-new{background:var(--amber-bg);color:var(--amber)}
+  .st-assigned{background:var(--blue-bg);color:var(--blue)}
+  .st-progress{background:var(--purple-bg);color:var(--purple)}
+  .st-done{background:var(--green-soft);color:var(--green-dark)}
+  .st-cancel{background:var(--red-bg);color:var(--red)}
+  .pending{background:var(--amber-bg)}
+  .hidden{display:none}
+  #msg{padding:12px 14px;border-radius:12px;margin:12px 0;font-weight:600}
+  #msg.err{background:var(--red-bg);color:#7a1f16}
+  #msg.okm{background:var(--green-soft);color:var(--green-dark)}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+  nav button{margin:2px 0;background:#e8f2ea;color:var(--green-dark)}
+  nav button.active{background:var(--green);color:#fff}
+  .topbar{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+  .login-card{max-width:440px;margin:32px auto}
+  .login-card h2{text-align:center;border-bottom:0}
+  .muted{color:var(--muted);font-size:14px}
+  .stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+  .stat{background:var(--green-soft);border-radius:14px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:24px;color:var(--green-dark)}
+  .stat span{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
-<h1>🏠 FENI HOME SERVICE — অ্যাডমিন</h1>
-<p>সব কন্ট্রোল শুধু আপনার (অ্যাডমিনের) হাতে।</p>
+<header>
+  <div class="inner">
+    <h1>🏠 FENI HOME SERVICE — অ্যাডমিন</h1>
+    <p>সব কন্ট্রোল শুধু আপনার (অ্যাডমিনের) হাতে।</p>
+  </div>
+</header>
+<main>
 <div id="msg" class="hidden"></div>
 
 <!-- LOGIN -->
-<div id="loginBox" class="card">
+<div id="loginBox" class="card login-card">
   <h2>অ্যাডমিন লগইন</h2>
-  <p>প্রথম পাসওয়ার্ড: <b>admin123</b> — লগইন করে সাথে সাথে বদলে নিন।</p>
-  <input id="pw" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন">
-  <button class="green" onclick="login()">লগইন করুন</button>
+  <p class="muted" style="text-align:center">অ্যাডমিন পাসওয়ার্ড দিয়ে লগইন করুন।</p>
+  <input id="pw" type="password" placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন" autocomplete="current-password">
+  <button class="green" style="width:100%" onclick="login()">লগইন করুন</button>
 </div>
 
 <!-- DASHBOARD -->
 <div id="dash" class="hidden">
-  <button class="grey" onclick="logout()">লগআউট</button>
-  <button class="blue" onclick="loadAll()">আবার লোড করুন</button>
+  <div class="topbar">
+    <button class="grey" onclick="logout()">লগআউট</button>
+    <button class="blue" onclick="loadAll()">🔄 আবার লোড করুন</button>
+  </div>
   <nav>
-    <button class="green" onclick="show('secBookings')">বুকিং</button>
-    <button class="green" onclick="show('secTechs')">মিস্ত্রি</button>
-    <button class="green" onclick="show('secCustomers')">গ্রাহক</button>
-    <button class="green" onclick="show('secCommissions')">কমিশন</button>
-    <button class="green" onclick="show('secComplaints')">অভিযোগ</button>
-    <button class="green" onclick="show('secJoiners')">নতুন যোগদান</button>
-    <button class="green" onclick="show('secSettings')">সেটিংস</button>
+    <button class="active" onclick="show('secBookings',this)">📋 বুকিং</button>
+    <button onclick="show('secTechs',this)">🔧 মিস্ত্রি</button>
+    <button onclick="show('secCustomers',this)">👤 গ্রাহক</button>
+    <button onclick="show('secCommissions',this)">💰 কমিশন</button>
+    <button onclick="show('secComplaints',this)">⚠️ অভিযোগ</button>
+    <button onclick="show('secJoiners',this)">🆕 নতুন যোগদান</button>
+    <button onclick="show('secSettings',this)">⚙️ সেটিংস</button>
   </nav>
 
   <div id="secBookings" class="card sec">
@@ -115,6 +163,7 @@
     <button class="blue" onclick="changePw()">পাসওয়ার্ড বদলান</button>
   </div>
 </div>
+</main>
 
 <script>
 var token = sessionStorage.getItem('fhs_admin_token') || '';
@@ -133,9 +182,21 @@ function api(path, method, body){
   return fetch(path, opt).then(function(r){ return r.json().then(function(j){ return {status:r.status, json:j}; }); });
 }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-function show(id){
+function pillClass(status){
+  if (status === 'নতুন বুকিং') return 'pill st-new';
+  if (status === 'মিস্ত্রি নিয়োগ হয়েছে') return 'pill st-assigned';
+  if (status === 'কাজ চলছে') return 'pill st-progress';
+  if (status === 'কাজ সম্পন্ন') return 'pill st-done';
+  if (status === 'বাতিল') return 'pill st-cancel';
+  return 'pill';
+}
+function show(id, btn){
   document.querySelectorAll('.sec').forEach(function(s){ s.classList.add('hidden'); });
   document.getElementById(id).classList.remove('hidden');
+  if (btn) {
+    document.querySelectorAll('nav button').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+  }
 }
 function login(){
   var pw = document.getElementById('pw').value;
@@ -154,14 +215,14 @@ function loadAll(){
     if(!r.json.ok) return msg(r.json.error || 'বুকিং লোড হয়নি।', true);
     var list = r.json.bookings || [];
     document.getElementById('bkCount').textContent = list.length;
-    document.getElementById('bookings').innerHTML = list.length ? '<table><tr><th>আইডি</th><th>গ্রাহক</th><th>সার্ভিস</th><th>অবস্থা</th><th>বদলান</th></tr>' +
+    document.getElementById('bookings').innerHTML = list.length ? '<div class="table-wrap"><table><tr><th>আইডি</th><th>গ্রাহক</th><th>সার্ভিস</th><th>অবস্থা</th><th>বদলান</th></tr>' +
       list.map(function(b){
-        return '<tr><td>'+esc(b.id)+'</td><td>'+esc(b.customerName)+'<br>'+esc(b.phone)+'</td><td>'+esc(b.serviceName||b.serviceId)+'</td><td><span class="pill">'+esc(b.status)+'</span><br>'+esc(b.technicianName||'')+'</td>' +
+        return '<tr><td>'+esc(b.id)+'</td><td>'+esc(b.customerName)+'<br>'+esc(b.phone)+'</td><td>'+esc(b.serviceName||b.serviceId)+'</td><td><span class="'+pillClass(b.status)+'">'+esc(b.status)+'</span><br>'+esc(b.technicianName||'')+'</td>' +
         '<td><select id="st-'+esc(b.id)+'">' + STATUSES.map(function(s){ return '<option '+(s===b.status?'selected':'')+'>'+s+'</option>'; }).join('') + '</select>' +
         '<select id="tc-'+esc(b.id)+'"><option value="">মিস্ত্রি বাছুন</option>' +
         techs.filter(function(t){ return t.status==='approved'; }).map(function(t){ return '<option value="'+t.id+'" '+(t.id===b.technicianId?'selected':'')+'>'+esc(t.name)+' ('+esc(t.phone)+')</option>'; }).join('') + '</select>' +
         '<br><button class="green" onclick="setStatus(\''+esc(b.id)+'\')">সংরক্ষণ করুন</button></td></tr>';
-      }).join('') + '</table>' : 'কোনো বুকিং নেই।';
+      }).join('') + '</table></div>' : 'কোনো বুকিং নেই।';
   });
   api('/api/technicians').then(function(r){
     techs = r.json.technicians || [];
@@ -182,14 +243,14 @@ function loadAll(){
   api('/api/customers').then(function(r){
     var list = r.json.customers || [];
     document.getElementById('cuCount').textContent = list.length;
-    document.getElementById('customers').innerHTML = list.length ? '<table><tr><th>নাম</th><th>ফোন</th><th>বুকিং</th></tr>' +
-      list.map(function(c){ return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.phone)+'</td><td>'+(c.bookingCount||0)+'</td></tr>'; }).join('') + '</table>' : 'কেউ নেই।';
+    document.getElementById('customers').innerHTML = list.length ? '<div class="table-wrap"><table><tr><th>নাম</th><th>ফোন</th><th>বুকিং</th></tr>' +
+      list.map(function(c){ return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.phone)+'</td><td>'+(c.bookingCount||0)+'</td></tr>'; }).join('') + '</table></div>' : 'কেউ নেই।';
   });
   api('/api/commissions').then(function(r){
     var list = r.json.commissions || [];
     document.getElementById('dueTotal').textContent = r.json.totalDue || 0;
-    document.getElementById('commissions').innerHTML = list.length ? '<table><tr><th>বুকিং</th><th>মজুরি</th><th>কমিশন</th><th>অবস্থা</th></tr>' +
-      list.map(function(c){ return '<tr><td>'+esc(c.bookingId)+'</td><td>'+c.laborAmount+'</td><td>'+c.amount+' ('+c.rate+'%)</td><td>'+esc(c.status)+'</td></tr>'; }).join('') + '</table>' : 'কোনো কমিশন নেই।';
+    document.getElementById('commissions').innerHTML = list.length ? '<div class="table-wrap"><table><tr><th>বুকিং</th><th>মজুরি</th><th>কমিশন</th><th>অবস্থা</th></tr>' +
+      list.map(function(c){ return '<tr><td>'+esc(c.bookingId)+'</td><td>'+c.laborAmount+'</td><td>'+c.amount+' ('+c.rate+'%)</td><td>'+esc(c.status)+'</td></tr>'; }).join('') + '</table></div>' : 'কোনো কমিশন নেই।';
   });
   api('/api/complaints').then(function(r){
     var list = r.json.complaints || [];
