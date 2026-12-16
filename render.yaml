@@ -1,0 +1,22 @@
+# Render Blueprint — FENI HOME SERVICE server (free tier)
+# Deploy: connect this repo in Render dashboard, or `render blueprint launch`.
+# Env vars the dashboard will ask for (see DEPLOY-NOTES-BN.md):
+#   FHS_FIREBASE_URL    — set below (the live Firebase database URL)
+#   FHS_ADMIN_PASSWORD  — sync:false: set it in the dashboard from ADMIN-PASSWORD.txt
+#   FHS_SECRET          — generateValue:true: Render generates it, nobody needs to know it
+services:
+  - type: web
+    name: feni-home-service
+    env: node
+    region: singapore
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /health
+    envVars:
+      - key: FHS_FIREBASE_URL
+        value: https://feni-home-service-default-rtdb.asia-southeast1.firebasedatabase.app
+      - key: FHS_ADMIN_PASSWORD
+        sync: false
+      - key: FHS_SECRET
+        generateValue: true
