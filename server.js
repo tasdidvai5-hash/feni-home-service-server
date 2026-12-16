@@ -1821,20 +1821,34 @@ async function statusPage() {
   return '<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<title>FENI HOME SERVICE — সার্ভার</title>' +
-    '<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#123}' +
-    'h1{color:#0b5e2e}.ok{display:inline-block;background:#e6f7ec;color:#0b5e2e;padding:6px 14px;border-radius:20px;font-weight:700}' +
-    '.card{border:1px solid #cfe3d4;border-radius:12px;padding:14px 18px;margin:14px 0}' +
+    '<style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;margin:0;background:#f2f7f3;color:#14261a;font-size:16px;line-height:1.55}' +
+    'header{background:linear-gradient(135deg,#0b5e2e,#0b7a3d);color:#fff;padding:18px 16px}' +
+    'header .in{max-width:720px;margin:0 auto}h1{margin:0;font-size:22px}' +
+    'header p{margin:6px 0 0;font-size:14px;opacity:.92}' +
+    '.ok{display:inline-block;background:#ffffff22;border:1.5px solid #ffffff88;color:#fff;padding:5px 14px;border-radius:20px;font-weight:700;font-size:14px;margin-top:10px}' +
+    'main{max-width:720px;margin:0 auto;padding:16px 16px 40px}' +
+    '.card{background:#fff;border:1px solid #dfe9e2;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px rgba(11,94,46,.06)}' +
+    '.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}' +
+    '.stat{background:#e6f7ec;border-radius:14px;padding:14px;text-align:center}' +
+    '.stat b{display:block;font-size:28px;color:#0b5e2e}' +
+    '.stat span{font-size:13px;color:#5c6e61}' +
+    '.btn{display:inline-block;min-height:48px;line-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;margin:4px 6px 4px 0}' +
+    '.btn-green{background:#0b7a3d;color:#fff}.btn-line{border:1.5px solid #0b7a3d;color:#0b5e2e;background:#fff}' +
     'code{background:#f2f2f2;padding:2px 6px;border-radius:6px}ul{line-height:1.9}' +
-    'a{color:#0b5e2e}</style></head><body>' +
-    '<h1>🏠 FENI HOME SERVICE</h1>' +
-    '<p><span class="ok">● সার্ভার চালু আছে</span></p>' +
+    'a{color:#0b5e2e}.muted{color:#5c6e61;font-size:14px}</style></head><body>' +
+    '<header><div class="in"><h1>🏠 FENI HOME SERVICE</h1>' +
     '<p>এটা FENI HOME SERVICE অ্যাপের সার্ভার। অ্যাপের <b>“সার্ভারের ঠিকানা”</b> ঘরে এই সার্ভারের ঠিকানাটা বসালে অ্যাপ এখানে সংযোগ করবে।</p>' +
-    '<div class="card"><b>মোড:</b> ' + esc(modeText) + '<br>' +
-    '<b>বুকিং:</b> ' + counts.bookings + ' &nbsp; <b>গ্রাহক:</b> ' + counts.customers +
-    ' &nbsp; <b>মিস্ত্রি:</b> ' + counts.technicians + ' (' + pendingTechs + 'টি আবেদন অপেক্ষায়)' +
-    ' &nbsp; <b>অভিযোগ:</b> ' + counts.complaints + '</div>' +
-    '<div class="card"><b>অ্যাডমিন ড্যাশবোর্ড:</b> <a href="/admin">/admin</a> — শুধু অ্যাডমিন পাসওয়ার্ড দিয়ে খুলবে।<br>' +
-    '<b>সার্ভার ঠিক আছে কি না:</b> <a href="/health">/health</a></div>' +
+    '<span class="ok">● সার্ভার চালু আছে</span></div></header><main>' +
+    '<div class="stats">' +
+    '<div class="stat"><b>' + counts.bookings + '</b><span>বুকিং</span></div>' +
+    '<div class="stat"><b>' + counts.customers + '</b><span>গ্রাহক</span></div>' +
+    '<div class="stat"><b>' + counts.technicians + '</b><span>মিস্ত্রি (' + pendingTechs + 'টি আবেদন অপেক্ষায়)</span></div>' +
+    '<div class="stat"><b>' + counts.complaints + '</b><span>অভিযোগ</span></div>' +
+    '</div>' +
+    '<div class="card"><b>মোড:</b> ' + esc(modeText) + '<br><br>' +
+    '<a class="btn btn-green" href="/admin">অ্যাডমিন ড্যাশবোর্ড</a>' +
+    '<a class="btn btn-line" href="/health">সার্ভার ঠিক আছে কি না</a>' +
+    '<p class="muted">অ্যাডমিন ড্যাশবোর্ড শুধু অ্যাডমিন পাসওয়ার্ড দিয়ে খুলবে।</p></div>' +
     '<div class="card"><b>এই সার্ভারে যা যা আছে:</b><ul>' +
     '<li><code>GET /health</code> — সার্ভার ঠিক আছে কি না</li>' +
     '<li><code>GET /api/public/config</code> — অ্যাপের সংযোগ যাচাই (অ্যাপ প্রথমে এটাই খোঁজে)</li>' +
@@ -1858,7 +1872,7 @@ async function statusPage() {
     '<li><code>GET /bookings.json</code>, <code>GET /customers.json</code> … — Firebase-আকারের ঠিকানা (যেমন <code>/bookings/&lt;id&gt;.json</code>)</li>' +
     '</ul></div>' +
     '<p>সব কন্ট্রোল শুধু অ্যাডমিনের (Rokan) হাতে — অ্যাডমিন ছাড়া কেউ বুকিংয়ের অবস্থা বদলাতে, মিস্ত্রি অনুমোদন দিতে বা সেটিংস বদলাতে পারে না।</p>' +
-    '</body></html>';
+    '</main></body></html>';
 }
 
 // ---------------------------------------------------------------------------
